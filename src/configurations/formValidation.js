@@ -143,3 +143,80 @@ export const productValidaiton = Yup.object({
     .required("Product name is required")
     .min(3, "Product name must be at least 3 characters long"),
 });
+
+export const coverTypeValidation = Yup.object({
+  cover_name: Yup.string().required("Cover name is required"),
+  cover_code: Yup.string().required("Cover code is required"),
+  product_id: Yup.string().required("Type is required"),
+});
+
+export const riskValidation = Yup.object({
+  risk_name: Yup.string().required("Risk name is required"),
+  product_id: Yup.string().required("Required"),
+  cover_id: Yup.string().required("Cover is required"),
+  has_rate: Yup.boolean().required("Required"),
+  rate: Yup.number().when("has_rate", {
+    is: true,
+    then: (schema) => schema.required("Rate is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+  thirdPartyAnnual: Yup.string()
+    .matches(
+      /^\d+(\.\d{1,2})?$/,
+      "Premium must be a number up to 2 decimal places",
+    )
+    .test("is-greater-than-zero", "Premium must be greater than 0", (value) => {
+      // if (!value) return true;
+      return parseFloat(value) > 0;
+    }),
+  minSeat: Yup.number()
+    .typeError("Minimum seat must be a number")
+    .required("Minimum seat is required")
+    .min(1, "Minimum seat must be at least 1")
+    .integer("Minimum seat must be a whole number"),
+  usage_id: Yup.string().required("Use type is required"),
+});
+
+export const quoteValidation = Yup.object({
+  quote_name: Yup.string().required("Quote name is required"),
+  product_id: Yup.string().required("Product is required"),
+  cover_id: Yup.string().required("cover is required"),
+  usage_id: Yup.string().required("Use type is required"),
+  details: Yup.object({
+    risk_id: Yup.string().required("Risk is required"),
+    period: Yup.string().required("Period is required"),
+    seat_no: Yup.number()
+      .typeError("Seat number should be a number")
+      .min(1, "Seat cannot be less than 1"),
+    excess: Yup.boolean().required("Required"),
+    start_date: Yup.date(),
+    end_date: Yup.date().min(
+      Yup.ref("start_date"),
+      "End date cannot be before start date",
+    ),
+  }),
+  discounts: Yup.object({
+    ncd: Yup.number()
+      .typeError("NCD must be a number")
+      .min(25, "NCD cannot be less than 0")
+      .max(50, "NCD cannot exceed 50%"),
+    fleet_discount: Yup.number()
+      .typeError("Fleet discount must be a number")
+      .min(5, "Fleet discount cannot be less than 0")
+      .max(15, "fleet discount cannot exceed 15%"),
+    staff_discount: Yup.number()
+      .typeError("Staff discount must be a number")
+      .min(50, "Staff discount cannot be less than 0")
+      .max(50, "Staff discount cannot exceed 50%"),
+  }),
+});
+
+export const usageValidation = Yup.object({
+  usage_code: Yup.string()
+    .required("Code is required")
+    .min(3, "Should be more than 3 characters"),
+  usage_name: Yup.string()
+    .required("Name is required")
+    .min(3, "Should be more than 3 characters"),
+  extra_seat: Yup.number().required("Extra seat price is required"),
+});

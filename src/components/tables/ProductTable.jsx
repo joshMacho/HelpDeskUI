@@ -2,8 +2,9 @@ import { Dropdown, message, Popconfirm, Table } from "antd";
 import api from "../../api";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { CloseSquare, Edit2, More, Refresh } from "iconsax-reactjs";
+import { Car, CloseSquare, Edit2, Icon, More, Refresh } from "iconsax-reactjs";
 import ProductDrawer from "../drawers/ProductDrawer";
+import CoverDrawer from "../drawers/CoverDrawer";
 
 export default function ProductTable() {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -13,6 +14,7 @@ export default function ProductTable() {
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [updateModal, setUpdateModal] = useState(false);
   const [recordToUpdate, setRecordToUpdate] = useState(null);
+  const [coverDrawer, setCoverDrawer] = useState(false);
 
   useEffect(() => {
     fetchProducts();
@@ -47,6 +49,12 @@ export default function ProductTable() {
     setUpdateModal(true);
   };
 
+  // add cover
+  const addCover = (product) => {
+    setRecordToUpdate(product);
+    setCoverDrawer(true);
+  };
+
   const tableColumns = [
     { title: "ID", dataIndex: "product_id" },
     { title: "Name", dataIndex: "name" },
@@ -66,6 +74,30 @@ export default function ProductTable() {
             }}
             menu={{
               items: [
+                {
+                  key: "cover-type",
+                  label: (
+                    <div
+                      className="flex items-center gap-2 drop-in-div"
+                      onClick={() => addCover(record)}
+                    >
+                      <Car size={20} className="icnax" variant="Broken" />
+                      Add Cover Type
+                    </div>
+                  ),
+                },
+                {
+                  key: "risk-type",
+                  label: (
+                    <div
+                      className="flex items-center gap-2 drop-in-div"
+                      onClick={() => updateProduct(record)}
+                    >
+                      <Icon size={20} className="icnax" variant="Broken" />
+                      Add Risk Type
+                    </div>
+                  ),
+                },
                 {
                   key: "edit",
                   label: (
@@ -126,6 +158,11 @@ export default function ProductTable() {
     fetchProducts();
   };
 
+  const coverUpdateSuccess = () => {
+    toast.success(`Cover updated successfully`);
+    setCoverDrawer(false);
+  };
+
   const dataSource = (
     Array.isArray(productData) && productData.length > 0 ? productData : []
   ).map((product) => ({
@@ -143,13 +180,20 @@ export default function ProductTable() {
           onClose={() => setUpdateModal(false)}
           isEdit={true}
           info={recordToUpdate}
-          onSuccess={() => {
-            updateSuccess();
-          }}
+          onSuccess={() => updateSuccess()}
+        />
+      )}
+      {coverDrawer && (
+        <CoverDrawer
+          open={coverDrawer}
+          onClose={() => setCoverDrawer(false)}
+          isEdit={false}
+          info={recordToUpdate}
+          onSuccess={() => updateSuccess()}
         />
       )}
       <div className="comp-head-div">
-        <div className="tab-m"></div>
+        <div className="tab-m">Products</div>
         <div className="table-actions">
           <div className="search-input-div">
             <input type="text" />
@@ -165,7 +209,7 @@ export default function ProductTable() {
       <Table
         columns={tableColumns}
         className="custom-table"
-        rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
+        // rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
         dataSource={dataSource}
         loading={tableLoading}
       />

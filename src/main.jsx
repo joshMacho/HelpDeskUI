@@ -54,6 +54,10 @@ const PublicLiabilityPage = lazy(
 );
 const QuickQuotePage = lazy(() => import("./pages/QuickQuotePage.jsx"));
 const QuoteSetupPage = lazy(() => import("./pages/QuoteSetupPage.jsx"));
+const CoversPage = lazy(() => import("./pages/CoversPage.jsx"));
+const ProductTable = lazy(() => import("./components/tables/ProductTable.jsx"));
+const RiskPage = lazy(() => import("./pages/RiskPage.jsx"));
+const UsagePage = lazy(() => import("./pages/UsagePage.jsx"));
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
@@ -126,6 +130,28 @@ const router = createBrowserRouter(
                 {
                   path: "quote-setup",
                   element: <QuoteSetupPage />,
+                  children: [
+                    {
+                      index: true,
+                      element: <Navigate to="products" replace />,
+                    },
+                    {
+                      path: "products",
+                      element: <ProductTable />,
+                    },
+                    {
+                      path: "covers",
+                      element: <CoversPage />,
+                    },
+                    {
+                      path: "risk",
+                      element: <RiskPage />,
+                    },
+                    {
+                      path: "use",
+                      element: <UsagePage />,
+                    },
+                  ],
                 },
               ],
             },
@@ -256,7 +282,6 @@ const router = createBrowserRouter(
 async function startApp() {
   try {
     await msalInstance.initialize();
-    console.log("MSAL initialized successfully.");
     createRoot(document.getElementById("root")).render(
       <StrictMode>
         <MsalProvider instance={msalInstance}>

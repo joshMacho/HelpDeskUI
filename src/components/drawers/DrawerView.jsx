@@ -11,7 +11,7 @@ export default function DrawerView({
     <Drawer
       title={title}
       placement={placement}
-      width={500}
+      size={500}
       onClose={close}
       open={open}
       className="custom-drawer"

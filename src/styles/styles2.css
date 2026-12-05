@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+.actb {
+  @apply bg-amber-300 text-white;
+}

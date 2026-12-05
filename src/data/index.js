@@ -84,3 +84,58 @@ export async function getDevices() {
     };
   }
 }
+
+export async function getProducts() {
+  try {
+    const response = await api.get("/products");
+    if (!response.data.success)
+      throw new Error(response.data?.error || `unable to fetch products`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    throw new Error(
+      error.response?.data?.error ||
+        "Error fetching products. Check connection / contact admin",
+    );
+  }
+}
+
+export async function getCovers() {
+  try {
+    const response = await api.get("/covers");
+    if (!response.data.success)
+      throw new Error(response.data?.error || `unable to fetch products`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    throw new Error(
+      error.response?.data?.error ||
+        "Error fetching covers. Check connection / contact admin",
+    );
+  }
+}
+
+export async function getUsage() {
+  try {
+    const response = await api.get("/usage");
+    if (!response.data.success)
+      throw new Error(response.data?.error || `unable to fetch usage data`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching usage data:", error);
+    throw new Error(
+      error.response?.data?.error ||
+        "Error fetching usage data. Check connection / contact admin",
+    );
+  }
+}
+
+// get only touched and changed fields
+export const getTouchedAndChanged = (values, touched, initialValues) => {
+  return Object.keys(touched).reduce((acc, key) => {
+    if (values[key] !== initialValues[key]) {
+      acc[key] = values[key];
+    }
+    return acc;
+  }, {});
+};

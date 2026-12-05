@@ -63,6 +63,7 @@ function Login() {
       //dispatch(setUserLoading(false));
     } finally {
       dispatch(setUserLoading(false));
+      formik.setSubmitting(false);
     }
   };
 

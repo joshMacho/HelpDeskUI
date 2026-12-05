@@ -4,14 +4,50 @@ import { productValidaiton } from "../../configurations/formValidation";
 import api from "../../api";
 import Loading from "../ui/Loading";
 import { toast } from "react-toastify";
+import { useEffect, useState } from "react";
 
 export default function ProductForm({ isEdit, info, onSuccess }) {
   const [messageApi, content] = message.useMessage();
+  const [data, setData] = useState({
+    loading: false,
+    data: {},
+  });
+
+  useEffect(() => {
+    if (isEdit && info?.product_id) {
+      fetchProduct();
+    }
+  }, []);
+
+  const fetchProduct = async () => {
+    try {
+      setData((prev) => ({ ...prev, loading: true }));
+      const response = await api.get(`/products/${info.product_id}`);
+      if (!response.data.success) {
+        return messageApi.error(
+          response.data?.error || `Unable to fetch product`,
+        );
+      }
+      setData((prev) => ({
+        ...prev,
+        data: response.data.data,
+        loading: false,
+      }));
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      toast.error(
+        error?.response?.data?.error ||
+          `Error fetching product. Check connection / contact admin`,
+      );
+    } finally {
+      setData((prev) => ({ ...prev, loading: false }));
+    }
+  };
 
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      product_name: isEdit ? info?.product_name : "",
+      product_name: isEdit ? data?.data?.product_name : "",
     },
     validationSchema: productValidaiton,
     onSubmit: (values, { resetForm, setSubmitting }) => {
@@ -47,7 +83,7 @@ export default function ProductForm({ isEdit, info, onSuccess }) {
   // submit update
   const submitUpdate = async (values, resetForm) => {
     try {
-      const response = await api.put(`/products/${info.id}`, values);
+      const response = await api.post(`/products/${info.product_id}`, values);
       if (!response.data?.success)
         return messageApi.error(
           response.data?.error || `Unable to update product`,
@@ -79,7 +115,6 @@ export default function ProductForm({ isEdit, info, onSuccess }) {
               value={formik.values.product_name}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              disabled={isEdit}
             />
             {formik.touched.product_name && formik.errors.product_name && (
               <small className="danger">{formik.errors.product_name}</small>
@@ -88,7 +123,7 @@ export default function ProductForm({ isEdit, info, onSuccess }) {
         </div>
       </fieldset>
       <div className="form-button-div">
-        <button type="submit" disabled={formik.isSubmitting}>
+        <button type="submit" disabled={formik.isSubmitting || data.loading}>
           {isEdit ? "Update" : "Save"}
           {formik.isSubmitting && <Loading />}
         </button>
