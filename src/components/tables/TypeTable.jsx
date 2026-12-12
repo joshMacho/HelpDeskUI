@@ -15,7 +15,6 @@ export default function TypeTable() {
   const dispatch = useDispatch();
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-  const [selectedRows, setSelectedRows] = useState([]);
   const [messageApi, content] = message.useMessage();
   const [loading, setLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -31,15 +30,11 @@ export default function TypeTable() {
     { title: "Description", dataIndex: "description" },
   ];
 
-  useEffect(() => {
-    fetchTypes();
-  }, []);
-
   // debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebounced(search);
-    }, 500);
+    }, 1000);
     return () => clearTimeout(timer);
   }, [search]);
 
@@ -90,7 +85,6 @@ export default function TypeTable() {
     selectedRowKeys,
     onChange: (newSelectedRowKeys, selected) => {
       setSelectedRowKeys(newSelectedRowKeys);
-      setSelectedRows(selected);
     },
   };
 

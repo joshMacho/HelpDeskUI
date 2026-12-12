@@ -1,12 +1,6 @@
 import { LoadingOutlined } from "@ant-design/icons";
 import { Dropdown, message, Popconfirm, Spin, Table } from "antd";
-import {
-  CloseSquare,
-  Edit,
-  HamburgerMenu,
-  More,
-  Refresh,
-} from "iconsax-reactjs";
+import { CloseSquare, Edit, HamburgerMenu, Refresh } from "iconsax-reactjs";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../api";
@@ -25,7 +19,6 @@ export default function DevicesTable() {
 
   // use states
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-  const [tableLoading, setTableLoading] = useState(false);
   const [openView, setOpenView] = useState(false);
   const [itemDetails, setItemDetails] = useState({});
   const [renderOpen, setRenderOpen] = useState(false);
@@ -33,6 +26,11 @@ export default function DevicesTable() {
   const [openDeviceDrawer, setOpenDeviceDrawer] = useState(false);
   const [search, setSearch] = useState("");
   const [debounce, setDebounced] = useState("");
+  const [pagi, setPagi] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  });
 
   //message API
   const [messageApi, content] = message.useMessage();
@@ -55,10 +53,6 @@ export default function DevicesTable() {
   ];
 
   useEffect(() => {
-    //
-  }, []);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       setDebounced(search);
     }, 500);
@@ -66,9 +60,17 @@ export default function DevicesTable() {
   }, [search]);
 
   // fetch data from the redux
-  const fetchTableData = async () => {
+  const fetchTableData = async (page = 1, pageSize = 10) => {
     try {
-      await dispatch(fetchDevicesAsync()).unwrap();
+      const res = await dispatch(
+        fetchDevicesAsync({ page, pageSize }),
+      ).unwrap();
+      setPagi((prev) => ({
+        ...prev,
+        current: res.pagination?.currentPage,
+        pageSize: res.pagination?.pageSize,
+        total: res.pagination?.totalRecords,
+      }));
     } catch (error) {
       console.log("Error from reloading devives table");
       return messageApi.error(error?.error || `Unable to reload data`);
@@ -136,12 +138,9 @@ export default function DevicesTable() {
   };
 
   // open more details modal *****************
-  const openViewDetails = async () => {
-    if (selectedRowKeys.length > 1 || selectedRowKeys.length === 0)
-      return messageApi.warning(`Make a (1) single selection to view detials`);
-    const id = selectedRowKeys[0];
+  const openViewDetails = async (key) => {
     try {
-      const response = await api.get(`/getdevicedetails/${id}`);
+      const response = await api.get(`/getdevicedetails/${key}`);
       if (!response.data.success)
         return messageApi.error(
           `Unable to fetch details of device with id: \`${selectedRowKeys[0]}\``,
@@ -240,10 +239,6 @@ export default function DevicesTable() {
                   <Edit className="popIcon" variant="Broken" />
                   Update
                 </button>
-                <button onClick={openViewDetails}>
-                  <More className="popIcon" variant="Broken" />
-                  More Details
-                </button>
               </div>
             )}
           >
@@ -265,7 +260,7 @@ export default function DevicesTable() {
           </div>
           <button
             className="act-btn all-border btn-p-s"
-            onClick={() => fetchTableData()}
+            onClick={() => fetchTableData(pagi.current, pagi.pageSize)}
           >
             <Refresh size={20} className="icnax" variant="Broken" />
           </button>
@@ -278,6 +273,13 @@ export default function DevicesTable() {
         rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
         dataSource={datasource}
         scroll={{ x: "max-content" }}
+        onRow={(record) => ({
+          onDoubleClick: () => openViewDetails(record.key),
+        })}
+        pagination={{ ...pagi, showSizeChanger: true }}
+        onChange={(pagination) => {
+          fetchTableData(pagination.current, pagination.pageSize);
+        }}
       />
     </div>
   );

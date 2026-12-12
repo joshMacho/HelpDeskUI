@@ -140,6 +140,22 @@ export const getTouchedAndChanged = (values, touched, initialValues) => {
   }, {});
 };
 
+// get types
+const fetchTypes = async () => {
+  try {
+    const response = await api.get("/getdevicetypes");
+    if (!response.data?.success)
+      throw new Error(response?.data?.error || `Error getting types`);
+    return response.data.data;
+  } catch (error) {
+    console.log(`Device type error: `, error);
+    throw new Error(
+      error.response?.data?.error ||
+        "Error fetching device types. Check connection / contact admin",
+    );
+  }
+};
+
 // format money
 export function formatMoney(amount) {
   return parseFloat(amount || 0).toLocaleString("en-US", {

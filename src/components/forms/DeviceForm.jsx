@@ -19,12 +19,15 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
   const dispatch = useDispatch();
 
   // useStates
-  const [storageTypes, setStorageTypes] = useState([]);
-  const [storageLoading, setStorageLoading] = useState(false);
-  const [branches, setBranches] = useState([]);
-  const [branchLoading, setBranchLoading] = useState(false);
-  const [deviceStatus, setDeviceStatus] = useState([]);
-  const [deviceStatusLoading, setDeviceStatusLoading] = useState(false);
+  const [storageTypes, setStorageTypes] = useState({
+    data: [],
+    loading: false,
+  });
+  const [branches, setBranches] = useState({ data: [], loading: false });
+  const [deviceStatus, setDeviceStatus] = useState({
+    data: [],
+    loading: false,
+  });
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -96,64 +99,85 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
 
   // fetch storage types
   const fetchStorageTypes = async () => {
-    setStorageLoading(true);
+    setStorageTypes((prev) => ({ ...prev, loading: true }));
     try {
       const response = await api.get("/getstoragetypes");
       if (!response.data.success)
         messageApi.error(
           response.data?.error || `Error fetching storag types. Contact admin`,
         );
-      setStorageLoading(false);
-      return setStorageTypes(response.data.data);
+      return setStorageTypes({ loading: false, data: response.data.data });
     } catch (error) {
       toast.error(
         error.response.data.error ||
           `Error from reaching server (storage types), contact admin`,
       );
       console.log(error);
-      setStorageLoading(false);
+    } finally {
+      setStorageTypes((prev) => ({ ...prev, loading: false }));
     }
   };
 
   // fetch all branches
   const fetchBranches = async () => {
-    setBranchLoading(true);
+    setBranches((prev) => ({ ...prev, loading: true }));
     try {
       const response = await api.get("/getbranches");
       if (!response.data.success)
         messageApi.error(
           response.data?.error || `Error fetching storag types. Contact admin`,
         );
-      setBranchLoading(false);
-      return setBranches(response.data.data);
+      return setBranches({ data: response.data.data, loading: false });
     } catch (error) {
       toast.error(
         error.response.data.error ||
           `Error from reaching server (storage types), contact admin`,
       );
       console.log(error);
-      setBranchLoading(false);
+    } finally {
+      setBranches((prev) => ({ ...prev, loading: false }));
     }
   };
 
   // fetch all branches
   const fetchDeviceStatus = async () => {
-    setDeviceStatusLoading(true);
+    setDeviceStatus((prev) => ({ ...prev, loading: true }));
     try {
       const response = await api.get("/getdevicestatus");
       if (!response.data.success)
         messageApi.error(
           response.data?.error || `Error fetching device status. Contact admin`,
         );
-      setDeviceStatusLoading(false);
-      return setDeviceStatus(response.data.data);
+      return setDeviceStatus({ data: response.data.data, loading: false });
     } catch (error) {
       toast.error(
         error.response.data.error ||
           `Error from reaching server (device status), contact admin`,
       );
       console.log(error);
-      setDeviceStatusLoading(false);
+    } finally {
+      setDeviceStatus((prev) => ({ ...prev, loading: false }));
+    }
+  };
+
+  // fetch all types
+  const fetchTypes = async () => {
+    setDeviceStatus((prev) => ({ ...prev, loading: true }));
+    try {
+      const response = await api.get("/getdevicestatus");
+      if (!response.data.success)
+        messageApi.error(
+          response.data?.error || `Error fetching device status. Contact admin`,
+        );
+      return setDeviceStatus({ data: response.data.data, loading: false });
+    } catch (error) {
+      toast.error(
+        error.response.data.error ||
+          `Error from reaching server (device status), contact admin`,
+      );
+      console.log(error);
+    } finally {
+      setDeviceStatus((prev) => ({ ...prev, loading: false }));
     }
   };
 
@@ -324,13 +348,13 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
               }}
               onBlur={() => formik.setFieldTouched("storageType", true)}
               value={formik.values.storageType || null}
-              loading={storageLoading}
+              loading={storageTypes.loading}
               onOpenChange={(visible) => {
                 if (visible) {
                   fetchStorageTypes();
                 }
               }}
-              options={storageTypes.map((type) => ({
+              options={storageTypes?.data.map((type) => ({
                 value: type.storage_id,
                 label: type.name,
               }))}
@@ -429,11 +453,11 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
               onOpenChange={(visible) => {
                 if (visible) fetchBranches();
               }}
-              options={branches.map((branch) => ({
+              options={branches?.data.map((branch) => ({
                 value: branch.branch_id,
                 label: branch.name,
               }))}
-              loading={branchLoading}
+              loading={branches.loading}
             />
             {formik.touched.location && formik.errors.location && (
               <span className="danger">{formik.errors.location}</span>
@@ -449,7 +473,7 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
               className="custom-select"
               variant="borderless"
               placeholder="Select location"
-              loading={deviceStatusLoading}
+              loading={deviceStatus.loading}
               value={formik.values.lifeCycleState || null}
               onChange={(value) => {
                 formik.setFieldValue("lifeCycleState", value);
@@ -459,7 +483,7 @@ export default function DeviceForm({ isEdit, info, onSuccess }) {
               onOpenChange={(visible) => {
                 if (visible) fetchDeviceStatus();
               }}
-              options={deviceStatus.map((status) => ({
+              options={deviceStatus.data.map((status) => ({
                 value: status.status_id,
                 label: status.name,
               }))}

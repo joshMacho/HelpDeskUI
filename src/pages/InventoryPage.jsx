@@ -1,7 +1,6 @@
-import { Popover, Table } from "antd";
+import { Popover } from "antd";
 import { Add, Additem, Devices } from "iconsax-reactjs";
 import { useState } from "react";
-import DrawerView from "../components/drawers/DrawerView";
 import TypeDrawer from "../components/drawers/TypeDrawer";
 import TypeTable from "../components/tables/TypeTable";
 import { useSelector } from "react-redux";
@@ -15,7 +14,6 @@ function InventoryPage() {
   const [openType, setOpenType] = useState(false);
   const [openMake, setOpenMake] = useState(false);
   const [openDevice, setOpenDevice] = useState(false);
-  const user = useSelector((state) => state.credentials);
 
   // console.log(user);
 

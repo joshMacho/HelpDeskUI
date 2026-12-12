@@ -87,19 +87,7 @@ export const ContextProvider = ({ children }) => {
     };
 
     checkAuth();
-    fetchTableData();
   }, []);
-
-  // load all devices
-  // fetch data for device table globallyzz
-  const fetchTableData = async () => {
-    try {
-      await dispatch(fetchDevicesAsync()).unwrap();
-    } catch (error) {
-      messageApi.error(error?.error || `Error fetching devices`);
-      console.log(error);
-    }
-  };
 
   const setCollapse = () => {
     const init = settings;

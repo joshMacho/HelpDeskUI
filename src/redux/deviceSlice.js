@@ -3,9 +3,14 @@ import api from "../api";
 
 export const fetchDevicesAsync = createAsyncThunk(
   "devices/fetchDevicesAsync",
-  async (_, { rejectWithValue }) => {
+  async ({ page = 1, pageSize = 20 } = {}, { rejectWithValue }) => {
     try {
-      const response = await api.get("/getdevicetable");
+      const response = await api.get("/getdevicetable", {
+        params: {
+          page,
+          pageSize,
+        },
+      });
 
       if (response.data.success) {
         return response.data;
@@ -17,7 +22,7 @@ export const fetchDevicesAsync = createAsyncThunk(
         error: error.response?.data?.error || error.message,
       });
     }
-  }
+  },
 );
 
 export const addDeviceAsync = createAsyncThunk(
@@ -33,7 +38,7 @@ export const addDeviceAsync = createAsyncThunk(
         error: error.response?.data?.error || error.message,
       });
     }
-  }
+  },
 );
 
 export const updateDeviceAsync = createAsyncThunk(
@@ -48,7 +53,7 @@ export const updateDeviceAsync = createAsyncThunk(
         error: error.response.data?.error || error.message,
       });
     }
-  }
+  },
 );
 
 export const deleteDeviceAsync = createAsyncThunk(
@@ -64,7 +69,7 @@ export const deleteDeviceAsync = createAsyncThunk(
         error: error.response.data.error || error.message,
       });
     }
-  }
+  },
 );
 
 const initialState = {
@@ -102,7 +107,7 @@ const devices = createSlice({
         state.loading = false;
         const info = action.payload.data;
         const index = state.data.findIndex(
-          (device) => device.device_id === info.device_id
+          (device) => device.device_id === info.device_id,
         );
 
         if (index !== -1) {
@@ -129,17 +134,17 @@ const devices = createSlice({
         state.error = action.payload.error;
       })
       .addCase(fetchDevicesAsync.pending, (state) => {
-  state.loading = true;
-  state.error = null;
-})
-.addCase(fetchDevicesAsync.fulfilled, (state, action) => {
-  state.loading = false;
-  state.data = action.payload.data;
-})
-.addCase(fetchDevicesAsync.rejected, (state, action) => {
-  state.loading = false;
-  state.error = action.payload?.error;
-})
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchDevicesAsync.fulfilled, (state, action) => {
+        state.loading = false;
+        state.data = action.payload.data;
+      })
+      .addCase(fetchDevicesAsync.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload?.error;
+      });
   },
 });
 

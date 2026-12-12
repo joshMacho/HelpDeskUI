@@ -29,10 +29,6 @@ export default function MakeTable() {
   const columns = [{ title: "Name", dataIndex: "name" }];
 
   useEffect(() => {
-    fetchTypes();
-  }, []);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       setDebounced(search);
     }, 500);

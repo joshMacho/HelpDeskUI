@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { formatMoney, getCovers, getProducts } from "../../data";
 import { Edit2, Eye, More, Refresh } from "iconsax-reactjs";
 import api from "../../api";
-import QuoteViewModal from "../modal/QuoteViewModal";
 import QuoteViewOnly from "../modal/QuoteViewOnly";
 
 export default function QuoteTable() {
@@ -14,62 +13,40 @@ export default function QuoteTable() {
     loading: true,
   });
   const [openDropdownId, setOpenDropdownId] = useState(null);
-  const [products, setProducts] = useState({
-    data: [],
-    loading: true,
-  });
-  const [covers, setCovers] = useState({
-    data: [],
-    loading: true,
-  });
+
   const [quoteView, setQuoteView] = useState({
     open: false,
     loading: true,
     data: {},
   });
+  const [pagi, setPagi] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  });
 
   useEffect(() => {
     fetchQuotes();
-    fetchProducts();
-    fetchCovers();
   }, []);
 
-  const fetchQuotes = async () => {
+  const fetchQuotes = async (page, pageSize) => {
     try {
-      const response = await api.get("/quotes");
+      const response = await api.get("/quotes", { params: { page, pageSize } });
       if (!response.data?.success)
         return messageApi.error(
           response?.data?.error || `Unable to fetch quotes`,
         );
       setQuotes((prev) => ({ ...prev, data: response.data.data }));
+      setPagi((prev) => ({
+        ...prev,
+        pageSize: response.data?.pagination?.pageSize,
+        current: response?.data?.pagination?.currentPage,
+        total: response?.data?.pagination?.totalRecords,
+      }));
     } catch (error) {
       messageApi.error(`Error fetching quotes: ${error.message}`);
     } finally {
       setQuotes((prev) => ({ ...prev, loading: false }));
-    }
-  };
-
-  const fetchProducts = async () => {
-    try {
-      setProducts((prev) => ({ ...prev, loading: true }));
-      const info = await getProducts();
-      setProducts((prev) => ({ ...prev, data: info }));
-    } catch (error) {
-      messageApi.error(`Error fetching products: ${error.message}`);
-    } finally {
-      setProducts((prev) => ({ ...prev, loading: false }));
-    }
-  };
-
-  const fetchCovers = async () => {
-    try {
-      setCovers((prev) => ({ ...prev, loading: true }));
-      const info = await getCovers();
-      setCovers((prev) => ({ ...prev, data: info }));
-    } catch (error) {
-      messageApi.error(`Error fetching covers: ${error.message}`);
-    } finally {
-      setCovers((prev) => ({ ...prev, loading: false }));
     }
   };
 
@@ -198,6 +175,10 @@ export default function QuoteTable() {
         // rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
         dataSource={dataSource}
         loading={quotes.loading}
+        pagination={pagi}
+        onChange={(pagination) => {
+          fetchQuotes(pagination.current, pagination.pageSize);
+        }}
         onRow={(record) => ({
           onDoubleClick: () => handleRowClick(record),
         })}
