@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import Loading from "../ui/Loading";
 import { CheckCircleOutlined, CloseOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
+import QuoteViewModal from "../modal/QuoteViewModal";
 
 export default function QuoteForm({ isEdit, info, onSuccess }) {
   const [messageApi, content] = message.useMessage();
@@ -30,6 +31,10 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
   const [quoteRisk, setQuoteRisk] = useState({
     data: [],
     loading: false,
+  });
+  const [quoteView, setQuoteView] = useState({
+    view: false,
+    data: {},
   });
 
   useEffect(() => {
@@ -81,34 +86,36 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      quote_name: info?.quote_name ?? "",
+      // quote_name: info?.quote_name ?? "",
       product_id: info?.product_id ?? 100,
       cover_id: info?.cover_id ?? "",
-      sumInsured: info?.sumInsured ?? 0,
+      sum_Insured: info?.sum_Insured ?? 0,
       usage_id: info?.usage_id ?? "",
+      risk_id: info?.risk_id ?? "",
+      start_date: info?.start_date,
+      end_date: info?.end_date,
+      period: info?.period ?? "",
+      thirdPartyAnnual: info?.thirdPartyAnnual ?? "",
+      min_seat: info?.min_seat ?? 5,
+      has_rate: info?.has_rate ?? "",
+      rate: info?.rate ?? "",
       details: {
-        risk_id: info?.details?.risk_id ?? "",
-        min_seat: info?.details?.min_seat ?? 5,
-        has_rate: info?.details?.has_rate ?? "",
-        rate: info?.details?.rate ?? "",
-        thirdPartyAnnual: info?.details?.thirdPartyAnnual ?? "",
-        period: info?.details?.period ?? "",
         seat_no: info?.details?.seat_no ?? 5,
         excess: info?.details?.excess ?? 0,
-        start_date: info?.details?.start_date,
-        end_date: info?.details?.end_date,
+        make: info?.details?.make ?? "",
+        veh_reg: info?.details?.veh_reg ?? "",
+        ttpd: info?.details?.ttpd ?? 8000,
       },
       usage: {
         usage_type: info?.usage?.usage_type ?? "",
         extra_seat: info?.usage?.extra_seat ?? 0,
+        excess_bought: info?.usage?.excess_bought ?? 0,
       },
       discounts: {
         ncd: info?.discounts?.ncd ?? "",
         fleet_discount: info?.discounts?.fleet_discount ?? "",
         staff_discount: info?.discounts?.staff_discount ?? "",
       },
-      premium_applicable: info?.premium ?? "",
-      premium_bought: info?.premium_bought ?? "",
     },
     validationSchema: quoteValidation,
     onSubmit: (values, { resetForm, setSubmitting }) => {
@@ -144,8 +151,18 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
 
   // submit form
   const submitForm = async (values, resetForm) => {
-    console.log(values);
-    formik.setSubmitting(false);
+    try {
+      const response = await api.post("/generatequote", values);
+      if (!response.data?.success)
+        return messageApi.error(
+          response?.data?.error || `Unable to generate quote`,
+        );
+      setQuoteView({ view: true, data: response?.data });
+    } catch (error) {
+      return messageApi.error(error.response?.data?.error);
+    } finally {
+      formik.setSubmitting(false);
+    }
   };
 
   // submit update
@@ -171,25 +188,123 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
     const formattedDate = date ? date.format("YYYY-MM-DD") : "";
 
     const fromDate =
-      field === "start_date" ? formattedDate : formik.values.details.start_date;
+      field === "start_date" ? formattedDate : formik.values.start_date;
 
     const toDate =
-      field === "end_date" ? formattedDate : formik.values.details.end_date;
+      field === "end_date" ? formattedDate : formik.values.end_date;
 
     // Update the selected date
-    formik.setFieldValue(`details.${field}`, formattedDate);
+    formik.setFieldValue(`${field}`, formattedDate);
 
     // Update touched state
-    formik.setFieldTouched(`details.${field}`, true);
+    formik.setFieldTouched(`${field}`, true);
 
     // Automatically calculate and save the number of days
-    formik.setFieldValue("details.period", calculateDays(fromDate, toDate));
+    formik.setFieldValue("period", calculateDays(fromDate, toDate));
+  };
+
+  // handle manual days entering
+  const handleDaysChange = (e) => {
+    const days = e.target.value;
+
+    // Allow the user to clear the input
+    formik.setFieldValue("period", days);
+
+    if (days === "") {
+      return;
+    }
+
+    const numberOfDays = Number(days);
+
+    // Only accept positive whole numbers
+    if (!Number.isInteger(numberOfDays) || numberOfDays < 1) {
+      return;
+    }
+
+    // Use today as the start date
+    const startDate = dayjs().startOf("day");
+
+    // Subtract 1 because we count both the start and end dates
+    const endDate = startDate.add(numberOfDays - 1, "day");
+
+    formik.setFieldValue("start_date", startDate.format("YYYY-MM-DD"));
+
+    formik.setFieldValue("end_date", endDate.format("YYYY-MM-DD"));
+  };
+
+  // save the quote
+  const saveQuote = async (det) => {
+    console.log(quoteView.data);
+    try {
+      const response = await api.post("/quote", {
+        quoteDetails: formik.values,
+        customerDetails: det,
+        quoteSummary: quoteView.data,
+      });
+
+      if (!response?.data?.success)
+        return messageApi.error(
+          response?.data?.error || `Unable to save quote`,
+        );
+      setQuoteView({ view: false, data: {} });
+      return messageApi.success(
+        response?.data?.message || `Quote generated successfully`,
+      );
+    } catch (error) {
+      console.log(error);
+      return toast.error(
+        error?.response?.data?.error ||
+          `Error saving quote, check connection / contact admin`,
+      );
+    }
   };
 
   return (
     <form className="form" method="POST" onSubmit={formik.handleSubmit}>
       {content}
+      {quoteView && (
+        <QuoteViewModal
+          open={quoteView.view}
+          onClose={() => setQuoteView({ view: false, data: {} })}
+          info={quoteView.data}
+          onSave={saveQuote}
+        />
+      )}
       <fieldset className="user-form" disabled={formik.isSubmitting}>
+        <div className="form-input col-span-1">
+          <label htmlFor="make">Make and Model</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="details.make"
+              id="make"
+              placeholder="Make"
+              value={formik.values.details.make}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.details?.make && formik.errors.details?.make && (
+              <small className="danger">{formik.errors.details?.make}</small>
+            )}
+          </div>
+        </div>
+        <div className="form-input col-span-1">
+          <label htmlFor="veh_reg">Reg. No</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="details?.veh_reg"
+              id="veh_reg"
+              placeholder="AS 1111-11"
+              value={formik.values.make}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.details?.make && formik.errors.veh_reg && (
+              <small className="danger">{formik.errors.veh_reg}</small>
+            )}
+          </div>
+        </div>
         <div className="form-input col-span-2">
           <label htmlFor="product">Product</label>
           <div className="select-div">
@@ -272,6 +387,10 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
                   "usage.extra_seat",
                   selectedUsage?.extra_seat ?? "",
                 );
+                formik.setFieldValue(
+                  "usage.excess_bought",
+                  selectedUsage?.excess_bought ?? 0,
+                );
               }}
               onBlur={() => formik.setFieldTouched("usage_id", true)}
               value={formik.values.usage_id || null}
@@ -299,23 +418,21 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
               variant="borderless"
               placeholder="Select Risk"
               onChange={(value) => {
-                formik.setFieldValue("details.risk_id", value);
-                formik.setFieldTouched("details.risk_id", true);
+                formik.setFieldValue("risk_id", value);
+                formik.setFieldTouched("risk_id", true);
                 const selectedRisk = quoteRisk.data.find(
                   (risk) => String(risk.risk_id) === String(value),
                 );
+                formik.setFieldValue("min_seat", selectedRisk?.minSeat ?? "");
+                formik.setFieldValue("rate", selectedRisk?.rate ?? "");
                 formik.setFieldValue(
-                  "details.min_seat",
-                  selectedRisk?.minSeat ?? "",
-                );
-                formik.setFieldValue("details.rate", selectedRisk?.rate ?? "");
-                formik.setFieldValue(
-                  "details.thirdPartyAnnual",
+                  "thirdPartyAnnual",
                   selectedRisk?.thirdPartyAnnual ?? "",
                 );
+                formik.setFieldValue("has_rate", selectedRisk?.has_rate ?? "");
               }}
-              onBlur={() => formik.setFieldTouched("details.risk_id", true)}
-              value={formik.values.details.risk_id || null}
+              onBlur={() => formik.setFieldTouched("risk_id", true)}
+              value={formik.values.risk_id || null}
               onOpenChange={(visible) => {
                 if (visible) fetchQuoteRisk();
               }}
@@ -325,10 +442,26 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
               }))}
               loading={quoteRisk.loading}
             />
-            {formik.touched.details?.risk_id &&
-              formik.errors.details?.risk_id && (
-                <span className="danger">{formik.errors.details?.risk_id}</span>
-              )}
+            {formik.touched?.risk_id && formik.errors.risk_id && (
+              <span className="danger">{formik.errors?.risk_id}</span>
+            )}
+          </div>
+        </div>
+        <div className="form-input col-span-1">
+          <label htmlFor="sum_insured">Sum Insured</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="sum_Insured"
+              id="sum_insured"
+              placeholder="GHC 0.00"
+              value={formik.values.sum_Insured}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.sum_Insured && formik.errors.sum_Insured && (
+              <small className="danger">{formik.errors.sum_Insured}</small>
+            )}
           </div>
         </div>
         <div className="form-input col-span-1">
@@ -379,6 +512,7 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
               value={formik.values.discounts.fleet_discount}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
+              disabled={true}
             />
             {formik.touched.discounts?.fleet_discount &&
               formik.errors.discounts?.fleet_discount && (
@@ -409,7 +543,24 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
           </div>
         </div>
         <div className="form-input col-span-1">
-          <label htmlFor="has_rate">10% Excess</label>
+          <label htmlFor="ttpd">Third Party Property Damage</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="details.ttpd"
+              id="ttpd"
+              placeholder="Third Party Property damage"
+              value={formik.values.details.ttpd}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.details?.ttpd && formik.errors.details?.ttpd && (
+              <small className="danger">{formik.errors.details?.ttpd}</small>
+            )}
+          </div>
+        </div>
+        {/* <div className="form-input col-span-1">
+          <label>10% Excess</label>
           <Switch
             checked={Boolean(formik.values.details.excess)}
             checkedChildren={
@@ -427,29 +578,26 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
               formik.setFieldTouched("details.excess", true);
             }}
           />
-        </div>
+        </div> */}
         <div className="form-input col-span-1">
           <label htmlFor="start_date">Start Date</label>
           <div className="select-div">
             <DatePicker
               picker="date"
-              name="details.start_date"
+              name="start_date"
               id="start_date"
               value={
-                formik.values.details.start_date
-                  ? dayjs(formik.values.details?.start_date)
+                formik.values.start_date
+                  ? dayjs(formik.values?.start_date)
                   : null
               }
               onChange={(date) => handleDateChange("start_date", date)}
-              onBlur={() => formik.setFieldTouched("details.start_date")}
+              onBlur={() => formik.setFieldTouched("start_date")}
               className="custom-datepicker"
             />
-            {formik.touched.details?.start_date &&
-              formik.details?.start_date && (
-                <span className="danger">
-                  {formik.errors.details?.start_date}
-                </span>
-              )}
+            {formik.touched?.start_date && formik?.start_date && (
+              <span className="danger">{formik.errors?.start_date}</span>
+            )}
           </div>
         </div>
         <div className="form-input col-span-1">
@@ -457,32 +605,38 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
           <div className="select-div">
             <DatePicker
               picker="date"
-              name="details.end_date"
+              name="end_date"
               id="end_date"
               value={
-                formik.values.details.end_date
-                  ? dayjs(formik.values.details?.end_date)
-                  : null
+                formik.values?.end_date ? dayjs(formik.values?.end_date) : null
               }
               onChange={(date) => handleDateChange("end_date", date)}
               onBlur={() => formik.setFieldTouched("details.end_date")}
               className="custom-datepicker"
             />
-            {formik.touched.details?.end_date && formik.details?.end_date && (
-              <span className="danger">{formik.errors.details?.end_date}</span>
+            {formik.touched?.end_date && formik?.end_date && (
+              <span className="danger">{formik.errors?.end_date}</span>
             )}
           </div>
         </div>
         <div className="form-input">
           <label>Number of Days</label>
           <div className="input-div">
-            <input type="text" readOnly value={formik.values.details?.period} />
+            <input
+              type="Number"
+              step={1}
+              name="period"
+              placeholder="Days"
+              value={formik.values?.period}
+              onChange={handleDaysChange}
+              onBlur={formik.handleBlur}
+            />
           </div>
         </div>
       </fieldset>
       <div className="form-button-div">
         <button type="submit" disabled={formik.isSubmitting}>
-          {isEdit ? "Update" : "Save"}
+          {isEdit ? "Calculate" : "Calculate"}
           {formik.isSubmitting && <Loading />}
         </button>
       </div>

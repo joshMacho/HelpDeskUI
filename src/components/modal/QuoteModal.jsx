@@ -11,6 +11,7 @@ export default function QuoteModal({ open, onClose, onSuccess, isEdit, info }) {
         closable: false,
       }}
       footer={null}
+      width={"auto"}
     >
       <QuoteForm onSuccess={onSuccess} isEdit={isEdit} info={info} />
     </Modal>

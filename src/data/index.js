@@ -139,3 +139,11 @@ export const getTouchedAndChanged = (values, touched, initialValues) => {
     return acc;
   }, {});
 };
+
+// format money
+export function formatMoney(amount) {
+  return parseFloat(amount || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}

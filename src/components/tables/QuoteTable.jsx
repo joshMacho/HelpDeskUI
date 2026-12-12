@@ -1,8 +1,10 @@
 import { Dropdown, message, Table } from "antd";
 import { useEffect, useState } from "react";
-import { getCovers, getProducts } from "../../data";
-import { Edit2, More, Refresh } from "iconsax-reactjs";
+import { formatMoney, getCovers, getProducts } from "../../data";
+import { Edit2, Eye, More, Refresh } from "iconsax-reactjs";
 import api from "../../api";
+import QuoteViewModal from "../modal/QuoteViewModal";
+import QuoteViewOnly from "../modal/QuoteViewOnly";
 
 export default function QuoteTable() {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -19,6 +21,11 @@ export default function QuoteTable() {
   const [covers, setCovers] = useState({
     data: [],
     loading: true,
+  });
+  const [quoteView, setQuoteView] = useState({
+    open: false,
+    loading: true,
+    data: {},
   });
 
   useEffect(() => {
@@ -71,43 +78,58 @@ export default function QuoteTable() {
   const tableColumns = [
     { title: "Quote ID", dataIndex: "quote_id" },
     { title: "Customer", dataIndex: "customer_name" },
-    { title: "Product", dataIndex: "product_id" },
-    { title: "Cover", dataIndex: "cover_id" },
-    { title: "Premium", dataIndex: "premium" },
+    { title: "Product", dataIndex: "product_name" },
+    { title: "Cover", dataIndex: "cover_name" },
+    { title: "Premium Appl.", dataIndex: "premium" },
+    { title: "Premium Bought", dataIndex: "bought" },
     {
       title: "Actions",
       dataIndex: "action",
+      onCell: () => ({
+        onDoubleClick: (e) => {
+          e.stopPropagation();
+        },
+      }),
       render: (_, record) => {
         const isOpen = openDropdownId === record.quote_id;
         return (
-          <Dropdown
-            open={isOpen}
-            rootClassName="my-dropdown"
-            placement="bottomLeft"
-            trigger={["click"]}
-            onOpenChange={(open) => {
-              setOpenDropdownId(open ? record.quote_id : null);
-            }}
-            menu={{
-              items: [
-                {
-                  key: "quote_update",
-                  label: (
-                    <div
-                      className="flex items-center gap-2 drop-in-div"
-                      onclick={() => openUpdateView(record)}
-                    >
-                      <Edit2 size={20} className="incax" variant="Broken" />
-                    </div>
-                  ),
-                },
-              ],
-            }}
-          >
-            <button type="button" className="act-btn all-border btn-p-s">
-              <More size={20} className="icnax" variant="Broken" />
+          <div className="flex justify-center items-center gap-2">
+            <button
+              type="button"
+              className="act-btn all-border btn-p-s"
+              onClick={() => handleRowClick(record)}
+            >
+              <Eye className="icnax" size={20} variant="Broken" />
             </button>
-          </Dropdown>
+            <Dropdown
+              open={isOpen}
+              rootClassName="my-dropdown"
+              placement="bottomLeft"
+              trigger={["click"]}
+              onOpenChange={(open) => {
+                setOpenDropdownId(open ? record.quote_id : null);
+              }}
+              menu={{
+                items: [
+                  {
+                    key: "quote_update",
+                    label: (
+                      <div
+                        className="flex items-center gap-2 drop-in-div"
+                        onclick={() => openUpdateView(record)}
+                      >
+                        <Edit2 size={20} className="incax" variant="Broken" />
+                      </div>
+                    ),
+                  },
+                ],
+              }}
+            >
+              <button type="button" className="act-btn all-border btn-p-s">
+                <More size={20} className="icnax" variant="Broken" />
+              </button>
+            </Dropdown>
+          </div>
         );
       },
     },
@@ -118,15 +140,44 @@ export default function QuoteTable() {
   ).map((quote) => ({
     key: quote.quote_id,
     quote_id: quote.quote_id,
-    customer_name: quote.customer_name,
-    product_id: quote.product_id,
-    cover_id: quote.cover_id,
-    premium: quote.premium,
+    customer_name: quote.customer,
+    product_name: quote.product_name,
+    cover_name: quote.cover_name,
+    premium: formatMoney(quote.premium_applicable),
+    bought: formatMoney(quote.premium_bought),
   }));
+
+  const handleRowClick = async (record) => {
+    try {
+      const response = await api.get(`/quote/${record.key}`);
+      if (!response?.data?.success)
+        return messageApi.error(
+          response?.data?.error || `Unable to preview details`,
+        );
+      setQuoteView((preview) => ({
+        ...preview,
+        open: true,
+        data: response?.data?.data,
+      }));
+    } catch (error) {
+      return messageApi.error(error?.response?.data?.error);
+    } finally {
+      setQuoteView((preview) => ({ ...preview, loading: false }));
+    }
+  };
 
   return (
     <div className="table-div">
       {content}
+      {quoteView.open && !quoteView.loading && (
+        <QuoteViewOnly
+          open={quoteView.open}
+          onClose={() =>
+            setQuoteView((prev) => ({ ...prev, open: false, data: {} }))
+          }
+          info={quoteView?.data}
+        />
+      )}
       <div className="comp-head-div">
         <div className="tab-m">All Quotes</div>
         <div className="table-actions">
@@ -147,6 +198,9 @@ export default function QuoteTable() {
         // rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
         dataSource={dataSource}
         loading={quotes.loading}
+        onRow={(record) => ({
+          onDoubleClick: () => handleRowClick(record),
+        })}
         scroll={{ x: "max-content" }}
       />
     </div>

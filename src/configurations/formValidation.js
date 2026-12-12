@@ -178,22 +178,31 @@ export const riskValidation = Yup.object({
 });
 
 export const quoteValidation = Yup.object({
-  quote_name: Yup.string().required("Quote name is required"),
+  // quote_name: Yup.string().required("Quote name is required"),
   product_id: Yup.string().required("Product is required"),
   cover_id: Yup.string().required("cover is required"),
   usage_id: Yup.string().required("Use type is required"),
+  sum_Insured: Yup.number()
+    .required("Required. Can be 0 if not comprehensive")
+    .min(0, "Cannot be less than 0"),
+  risk_id: Yup.string().required("Risk is required"),
+  period: Yup.number().required("Period is required"),
+  start_date: Yup.date(),
+  end_date: Yup.date().min(
+    Yup.ref("start_date"),
+    "End date cannot be before start date",
+  ),
   details: Yup.object({
-    risk_id: Yup.string().required("Risk is required"),
-    period: Yup.string().required("Period is required"),
     seat_no: Yup.number()
       .typeError("Seat number should be a number")
       .min(1, "Seat cannot be less than 1"),
     excess: Yup.boolean().required("Required"),
-    start_date: Yup.date(),
-    end_date: Yup.date().min(
-      Yup.ref("start_date"),
-      "End date cannot be before start date",
-    ),
+
+    make: Yup.string().max(30, "Cannot exceed 30 characters"),
+    veh_reg: Yup.string().max(15, "Registration cannot exceed 15 characters"),
+    ttpd: Yup.number()
+      .min(8000, "Cannot be less than 8,000")
+      .max(100000, "TTPD cannot exceed 100,000"),
   }),
   discounts: Yup.object({
     ncd: Yup.number()
@@ -202,13 +211,18 @@ export const quoteValidation = Yup.object({
       .max(50, "NCD cannot exceed 50%"),
     fleet_discount: Yup.number()
       .typeError("Fleet discount must be a number")
-      .min(5, "Fleet discount cannot be less than 0")
+      .min(5, "Fleet discount cannot be less than 5")
       .max(15, "fleet discount cannot exceed 15%"),
     staff_discount: Yup.number()
       .typeError("Staff discount must be a number")
       .min(50, "Staff discount cannot be less than 0")
       .max(50, "Staff discount cannot exceed 50%"),
   }),
+});
+
+// quote customer validation
+export const quoteCusValidation = Yup.object({
+  customer: Yup.string().required(`Customer name is required to save`),
 });
 
 export const usageValidation = Yup.object({
@@ -219,4 +233,8 @@ export const usageValidation = Yup.object({
     .required("Name is required")
     .min(3, "Should be more than 3 characters"),
   extra_seat: Yup.number().required("Extra seat price is required"),
+  excess_bought: Yup.number()
+    .required("Indicate excess bought percentage")
+    .min(10, "Excess cannot be less than 10%")
+    .max(15, "Excess cannot exceed 15% for commercial"),
 });

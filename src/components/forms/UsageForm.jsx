@@ -14,6 +14,7 @@ export default function UsageForm({ isEdit, info, onSuccess }) {
       usage_code: info?.usage_code ?? "",
       usage_name: info?.usage_name ?? "",
       extra_seat: info?.extra_seat ?? "",
+      excess_bought: info?.excess_bought ?? "",
     },
     validationSchema: usageValidation,
     onSubmit: (values, { resetForm, setSubmitting }) => {
@@ -114,6 +115,23 @@ export default function UsageForm({ isEdit, info, onSuccess }) {
             />
             {formik.touched.extra_seat && formik.errors.extra_seat && (
               <small className="danger">{formik.errors.extra_seat}</small>
+            )}
+          </div>
+        </div>
+        <div className="form-input col-span-2">
+          <label htmlFor="excess_bought">Buy Excess %</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="excess_bought"
+              id="excess_bought"
+              placeholder="Buy"
+              value={formik.values.excess_bought}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.excess_bought && formik.errors.excess_bought && (
+              <small className="danger">{formik.errors.excess_bought}</small>
             )}
           </div>
         </div>
