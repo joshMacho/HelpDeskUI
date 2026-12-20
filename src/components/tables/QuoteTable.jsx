@@ -1,13 +1,25 @@
 import { Dropdown, message, Table } from "antd";
 import { useEffect, useState } from "react";
 import { formatMoney, getCovers, getProducts } from "../../data";
-import { Edit2, Eye, More, Refresh } from "iconsax-reactjs";
+import {
+  CloseSquare,
+  Document,
+  Edit2,
+  Eye,
+  More,
+  Refresh,
+} from "iconsax-reactjs";
 import api from "../../api";
 import QuoteViewOnly from "../modal/QuoteViewOnly";
+import LoadingModal from "../LoadingModal";
+import { toast } from "react-toastify";
 
 export default function QuoteTable() {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [messageApi, content] = message.useMessage();
+  const [del, setDelete] = useState({
+    loading: false,
+  });
   const [quotes, setQuotes] = useState({
     data: [],
     loading: true,
@@ -50,6 +62,82 @@ export default function QuoteTable() {
     }
   };
 
+  const deleteQuote = async (record) => {
+    setDelete({ loading: true });
+    try {
+      const response = await api.delete(`/quotes`, {
+        data: { ids: [record.key] },
+      });
+      if (!response?.data?.success)
+        return messageApi.error(
+          response?.data?.error || `Unable to delete quote`,
+        );
+
+      messageApi.success(response?.data?.message);
+      fetchQuotes(pagi.current, pagi.pageSize);
+    } catch (error) {
+      console.log(error);
+      return messageApi.error(
+        error?.response?.data?.error ||
+          `Error deleting quote, check connection / contact admin`,
+      );
+    } finally {
+      setDelete({ loading: false });
+    }
+  };
+
+  // open quote
+  const viewQuote = async (quote_id) => {
+    // open tab immediately to avoid popup blockers, then navigate to the form URL after fetching it
+    const newTab = window.open("", "_blank");
+
+    try {
+      const response = await api.post(
+        `/viewquote/${quote_id}`,
+        {},
+        {
+          responseType: "blob",
+        },
+      );
+      // if (!response.data.success)
+      //   return messageApi.error(
+      //     response?.data?.error || `Unable to fetch proposal form.`,
+      //   );
+      const pdfBlob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+
+      // safari safe
+      if (newTab) {
+        newTab.location.href = pdfUrl;
+      } else {
+        // fallback if tab couldn't be opened (e.g. popup blocker)
+        window.location.href = pdfUrl;
+      }
+    } catch (error) {
+      console.log(`error from Quote view: `, error);
+
+      // close blank tab if request failed
+      if (newTab) newTab.close();
+
+      if (error?.response?.data instanceof Blob) {
+        const text = await error.response.data.text();
+        try {
+          const json = JSON.parse(text);
+          return toast.error(json?.error);
+        } catch {
+          return toast.error("Failed to preview document");
+        }
+      }
+      return toast.error(
+        error?.response?.data?.error ||
+          `Error fetching quote. Contact admin / check connection`,
+      );
+    }
+  };
+
   const openUpdateView = (record) => {};
 
   const tableColumns = [
@@ -76,7 +164,14 @@ export default function QuoteTable() {
               className="act-btn all-border btn-p-s"
               onClick={() => handleRowClick(record)}
             >
-              <Eye className="icnax" size={20} variant="Broken" />
+              <Eye className="icnax" size={15} variant="Broken" />
+            </button>
+            <button
+              type="button"
+              className="act-btn all-border btn-p-s"
+              onClick={() => viewQuote(record.key)}
+            >
+              <Document className="icnax" size={15} variant="Broken" />
             </button>
             <Dropdown
               open={isOpen}
@@ -95,7 +190,36 @@ export default function QuoteTable() {
                         className="flex items-center gap-2 drop-in-div"
                         onclick={() => openUpdateView(record)}
                       >
-                        <Edit2 size={20} className="incax" variant="Broken" />
+                        <Edit2 size={15} className="incax" variant="Broken" />
+                        Edit Quote
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "regen",
+                    label: (
+                      <div
+                        className="flex items-center gap-2 drop-in-div"
+                        onclick={() => openUpdateView(record)}
+                      >
+                        <Refresh size={15} className="incax" variant="Broken" />
+                        Re-generate Quote
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "delete",
+                    label: (
+                      <div
+                        className="flex items-center gap-2 drop-in-div"
+                        onClick={() => deleteQuote(record)}
+                      >
+                        <CloseSquare
+                          size={15}
+                          className="incax red"
+                          variant="Broken"
+                        />
+                        Delete
                       </div>
                     ),
                   },
@@ -103,7 +227,7 @@ export default function QuoteTable() {
               }}
             >
               <button type="button" className="act-btn all-border btn-p-s">
-                <More size={20} className="icnax" variant="Broken" />
+                <More size={15} className="icnax" variant="Broken" />
               </button>
             </Dropdown>
           </div>
@@ -142,6 +266,10 @@ export default function QuoteTable() {
       setQuoteView((preview) => ({ ...preview, loading: false }));
     }
   };
+
+  if (del.loading) {
+    return <LoadingModal message={`Deleting...`} open={del.loading} />;
+  }
 
   return (
     <div className="table-div">

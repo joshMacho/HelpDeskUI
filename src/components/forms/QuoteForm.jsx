@@ -36,6 +36,10 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
     view: false,
     data: {},
   });
+  const [currency, setCurrencies] = useState({
+    data: [],
+    loading: false,
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -83,6 +87,25 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
     }
   };
 
+  // get currencies
+  const fetchCurrencies = async () => {
+    setCurrencies((prev) => ({ ...prev, loading: true }));
+    try {
+      const response = await api.get(`/currencies`);
+      if (!response?.data?.success)
+        return messageApi.error(`Unable to fetch currencies`);
+      setCurrencies((prev) => ({
+        ...prev,
+        loading: false,
+        data: response?.data?.data,
+      }));
+    } catch (error) {
+      return messageApi.error(error?.response?.data?.error || error.message);
+    } finally {
+      setCurrencies((prev) => ({ ...prev, loading: false }));
+    }
+  };
+
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -99,6 +122,8 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
       min_seat: info?.min_seat ?? 5,
       has_rate: info?.has_rate ?? "",
       rate: info?.rate ?? "",
+      currency: info?.currency ?? "GHC",
+      curr_rate: info?.curr_rate ?? 1,
       details: {
         seat_no: info?.details?.seat_no ?? 5,
         excess: info?.details?.excess ?? 0,
@@ -332,6 +357,51 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
             />
             {formik.touched.product_id && formik.errors.product_id && (
               <span className="danger">{formik.errors.product_id}</span>
+            )}
+          </div>
+        </div>
+        <div className="form-input">
+          <label htmlFor="currency">Currency</label>
+          <div className="input-div">
+            <Select
+              id="currency"
+              name="currency"
+              className="custom-select"
+              variant="borderless"
+              placeholder="GHC"
+              onChange={(value) => {
+                formik.setFieldValue("currency", value);
+                formik.setFieldTouched("currency", true);
+              }}
+              onBlur={() => formik.setFieldTouched("currency", true)}
+              value={formik.values.currency || null}
+              onOpenChange={(visible) => {
+                if (visible) fetchCurrencies();
+              }}
+              options={currency.data.map((curr) => ({
+                value: curr.id,
+                label: curr.name,
+              }))}
+              loading={currency.loading}
+            />
+            {formik.touched.currency && formik.errors.currency && (
+              <small className="danger">{formik.errors.currency}</small>
+            )}
+          </div>
+        </div>
+        <div className="form-input col-span-1">
+          <label htmlFor="curr_rate">Rate</label>
+          <div className="input-div">
+            <input
+              type="text"
+              id="curr_rate"
+              name="curr_rate"
+              value={formik.values.curr_rate}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.curr_rate && formik.errors.curr_rate && (
+              <span className="danger">{formik.errors.curr_rate}</span>
             )}
           </div>
         </div>

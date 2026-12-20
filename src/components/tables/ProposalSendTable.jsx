@@ -208,31 +208,6 @@ const ProposalSendTable = forwardRef((props, ref) => {
     }
   };
 
-  // const viewForm = async (proposal_id) => {
-  //   const newTab = window.open("", "_blank");
-
-  //   try {
-  //     const response = await api.post(`/viewdocument/${proposal_id}`);
-
-  //     if (!response.data.success) {
-  //       if (newTab) newTab.close();
-  //       return toast.error(response.data.error);
-  //     }
-
-  //     if (newTab) {
-  //       newTab.location.href = response.data.url;
-  //     }
-
-  //     toast.success("Proposal form opened");
-  //   } catch (error) {
-  //     if (newTab) newTab.close();
-
-  //     toast.error(
-  //       error?.response?.data?.error || "Error fetching proposal form",
-  //     );
-  //   }
-  // };
-
   // view form details in modal
   const viewDetails = async (proposal_id, proposal_name) => {
     setSchemaType(proposal_name);
@@ -365,53 +340,6 @@ const ProposalSendTable = forwardRef((props, ref) => {
               setOpenDropdownId(open ? record.pt_ID : null);
             }}
             menu={{
-              // items: [
-              //   {
-              //     key: "view-form",
-              //     label: (
-              //       <div
-              //         className="flex items-center gap-2 drop-in-div"
-              //         onClick={() => {
-              //           viewForm(record.pt_ID);
-              //           setOpenDropdownId(null);
-              //         }}
-              //       >
-              //         <DocumentText1
-              //           className="icnax"
-              //           variant="Broken"
-              //           size={16}
-              //         />
-              //         <span>Preview Form</span>
-              //       </div>
-              //     ),
-              //   },
-              //   {
-              //     key: "view-details",
-              //     label: (
-              //       <div
-              //         className="flex items-center gap-2"
-              //         onClick={() =>
-              //           viewDetails(record.pt_ID, record.proposal_name)
-              //         }
-              //       >
-              //         <Book className="incax" variant="Broken" size={16} />
-              //         View Proposal
-              //       </div>
-              //     ),
-              //   },
-              //   {
-              //     key: "submitted-document",
-              //     label: (
-              //       <div
-              //         className="flex items-center gap-2"
-              //         onClick={() => viewSubmitted(record.pt_ID)}
-              //       >
-              //         <Link1 className="icnax" variant="Broken" size={16} />
-              //         Submitted Document
-              //       </div>
-              //     ),
-              //   },
-              // ],
               items: [
                 ...(user === "admin"
                   ? [

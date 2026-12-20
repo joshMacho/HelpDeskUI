@@ -6,7 +6,8 @@
 }
 
 .custom-modal .ant-modal-content {
-  @apply flex flex-col justify-center items-center dark:bg-[#292a2d]
+  @apply flex flex-col justify-center items-center 
+  dark:bg-[#292a2d]
   w-full!;
 }
 
@@ -15,7 +16,7 @@
 }
 
 .update-modal .ant-modal-content {
-  @apply dark:bg-[#292a2d] shadow-md;
+  @apply dark:bg-[red]! shadow-md;
 }
 
 .update-modal {
@@ -28,4 +29,8 @@
 
 .custom-modal .ant-modal-close {
   color: #d7d7d7 !important;
+}
+
+[data-theme="dark"] .ant-modal .ant-modal-content {
+  background-color: var(--dark-comp-background) !important;
 }

@@ -192,6 +192,10 @@ export const quoteValidation = Yup.object({
     Yup.ref("start_date"),
     "End date cannot be before start date",
   ),
+  currency: Yup.string().required("Currency is required"),
+  curr_rate: Yup.number("Must be a digit")
+    .required("Rate cannot be empty")
+    .min(1, "Cannot be less than 1"),
   details: Yup.object({
     seat_no: Yup.number()
       .typeError("Seat number should be a number")
@@ -207,7 +211,6 @@ export const quoteValidation = Yup.object({
   discounts: Yup.object({
     ncd: Yup.number()
       .typeError("NCD must be a number")
-      .min(25, "NCD cannot be less than 0")
       .max(50, "NCD cannot exceed 50%"),
     fleet_discount: Yup.number()
       .typeError("Fleet discount must be a number")
@@ -223,6 +226,7 @@ export const quoteValidation = Yup.object({
 // quote customer validation
 export const quoteCusValidation = Yup.object({
   customer: Yup.string().required(`Customer name is required to save`),
+  phone: Yup.string().required("Phone Number is required"),
 });
 
 export const usageValidation = Yup.object({

@@ -3,6 +3,10 @@ import DescriptionsItem from "antd/es/descriptions/Item";
 import { formatMoney } from "../../data/index";
 
 export default function QuoteViewOnly({ open, onClose, info }) {
+  // check if currency is not GHC
+  const isForeign = info?.currency !== "GHC";
+  const currency = info?.currency;
+
   return (
     <Modal
       header={null}
@@ -15,7 +19,12 @@ export default function QuoteViewOnly({ open, onClose, info }) {
     >
       <div>
         <Descriptions title={`Quote`} bordered className="custom-desc">
-          <DescriptionsItem label={`Sum Insured`}>
+          {isForeign && (
+            <DescriptionsItem label={`Sum Insured (${currency})`}>
+              {formatMoney(info?.sumInsuredF)}
+            </DescriptionsItem>
+          )}
+          <DescriptionsItem label={`Sum Insured (GHC)`}>
             {formatMoney(info?.sumInsured)}
           </DescriptionsItem>
           <DescriptionsItem label={`Basic Prem. (${info?.rate}%)`}>
@@ -31,16 +40,27 @@ export default function QuoteViewOnly({ open, onClose, info }) {
             {formatMoney(info?.fleetAmount)}
           </DescriptionsItem>
           <DescriptionsItem label="No Of Days">{info?.period}</DescriptionsItem>
-          <DescriptionsItem label="Premium (Applicable)">
+          <DescriptionsItem label="Premium GHC (Applicable)">
             {formatMoney(info?.premium)}
           </DescriptionsItem>
-          <DescriptionsItem label="Premium (Bought)">
+          <DescriptionsItem label="Premium GHC (Bought)">
             {formatMoney(info?.premiumBought)}
           </DescriptionsItem>
           <DescriptionsItem label={`TTPDL (${info?.ttpd})`}>
             {formatMoney(info?.ttpdAmount)}
           </DescriptionsItem>
         </Descriptions>
+
+        {isForeign && (
+          <Descriptions title={null} bordered className="custom-desc gap">
+            <DescriptionsItem label={`Premium ${currency} (Applicable)`}>
+              {formatMoney(info?.premiumF)}
+            </DescriptionsItem>
+            <DescriptionsItem label={`Premium ${currency} (Bought)`}>
+              {formatMoney(info?.premiumBoughtF)}
+            </DescriptionsItem>
+          </Descriptions>
+        )}
       </div>
     </Modal>
   );
