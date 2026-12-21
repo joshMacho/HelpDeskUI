@@ -182,6 +182,7 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
         return messageApi.error(
           response?.data?.error || `Unable to generate quote`,
         );
+
       setQuoteView({ view: true, data: response?.data });
     } catch (error) {
       return messageApi.error(error.response?.data?.error);
@@ -318,16 +319,19 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
           <div className="input-div">
             <input
               type="text"
-              name="details?.veh_reg"
+              name="details.veh_reg"
               id="veh_reg"
               placeholder="AS 1111-11"
-              value={formik.values.make}
+              value={formik.values.details?.veh_reg}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
             />
-            {formik.touched.details?.make && formik.errors.veh_reg && (
-              <small className="danger">{formik.errors.veh_reg}</small>
-            )}
+            {formik.touched.details?.veh_reg &&
+              formik.errors?.details?.veh_reg && (
+                <small className="danger">
+                  {formik.errors?.details?.veh_reg}
+                </small>
+              )}
           </div>
         </div>
         <div className="form-input col-span-2">
