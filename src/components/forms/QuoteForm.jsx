@@ -503,6 +503,13 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
                 className="custom-select"
                 variant="borderless"
                 placeholder="Select Risk"
+                showSearch={{
+                  optionFilterProp: "label",
+                  filterOption: (input, option) =>
+                    (option?.label ?? "")
+                      .toLowerCase()
+                      .includes(input.toLowerCase()),
+                }}
                 onChange={(value) => {
                   formik.setFieldValue("risk_id", value);
                   formik.setFieldTouched("risk_id", true);

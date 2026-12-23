@@ -1,5 +1,5 @@
 import { Dropdown, message, Table } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../../api";
 import { toast } from "react-toastify";
 import { Add, Edit2, More, Refresh } from "iconsax-reactjs";
@@ -18,6 +18,7 @@ export default function RiskTable() {
     edit: false,
   });
   const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchRisks();
@@ -110,23 +111,38 @@ export default function RiskTable() {
     },
   };
 
-  const dataSource = (
-    Array.isArray(risk.data) && risk.data.length > 0 ? risk.data : []
-  ).map((ri) => ({
-    key: ri.risk_id,
-    risk_id: ri.risk_id,
-    product_id: ri.product_id,
-    product_name: ri.product_name,
-    cover_id: ri.cover_id,
-    cover_name: ri.cover_name,
-    risk_name: ri.risk_name,
-    rate: ri.rate,
-    thirdParty: ri.thirdPartyAnnual,
-    minSeat: ri.minSeat,
-    usage_id: ri.usage_id,
-    rate_ev: ri.rate_ev,
-    extra_seat: ri.extra_seat,
-  }));
+  const dataSource = useMemo(
+    () =>
+      (Array.isArray(risk.data) ? risk.data : []).map((ri) => ({
+        key: ri.risk_id,
+        risk_id: ri.risk_id,
+        product_id: ri.product_id,
+        product_name: ri.product_name,
+        cover_id: ri.cover_id,
+        cover_name: ri.cover_name,
+        risk_name: ri.risk_name,
+        rate: ri.rate,
+        thirdParty: ri.thirdPartyAnnual,
+        minSeat: ri.minSeat,
+        usage_id: ri.usage_id,
+        rate_ev: ri.rate_ev,
+        extra_seat: ri.extra_seat,
+      })),
+    [risk.data],
+  );
+
+  const filteredData = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return dataSource;
+
+    return dataSource.filter((record) =>
+      [record.risk_name, record.product_name, record.cover_name].some((value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(query),
+      ),
+    );
+  }, [dataSource, search]);
 
   const successUpdate = () => {
     messageApi.success(`Risk updated successfully`);
@@ -162,7 +178,13 @@ export default function RiskTable() {
         <div className="tab-m">Risk Types</div>
         <div className="table-actions">
           <div className="search-input-div">
-            <input type="text" />
+            <input
+              type="search"
+              aria-label="Search risks"
+              placeholder="Search risks..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
           </div>
           <button
             className="act-btn all-border btn-p-s"
@@ -182,7 +204,7 @@ export default function RiskTable() {
         columns={tableColumns}
         className="custom-table"
         // rowSelection={Object.assign({ type: "checkbox" }, rowSelection)}
-        dataSource={dataSource}
+        dataSource={filteredData}
         loading={risk.loading}
         scroll={{ x: "max-content" }}
       />

@@ -155,12 +155,14 @@ export default function AssignDeviceModal({ open, onClose, info, onSuccess }) {
                 name="assignee"
                 className="custom-select"
                 variant="borderless"
-                showSearch
+                showSearch={{
+                  optionFilterProp: "label",
+                  filterOption: (input, option) =>
+                    (option?.label ?? "")
+                      .toLowerCase()
+                      .includes(input.toLowerCase()),
+                }}
                 placeholder="Search or Select"
-                optionFilterProp="label"
-                filterOption={(input, option) =>
-                  option.label.toLowerCase().includes(input.toLowerCase())
-                }
                 value={formik.values.assignee || null}
                 loading={users.loading}
                 onChange={(value) => {
