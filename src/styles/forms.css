@@ -18,6 +18,17 @@
   @apply dark:border-none flex;
 }
 
+.form-row {
+  @apply flex justify-center  gap-4;
+}
+/* special case for risk and ev selection in form */
+.f2-input {
+  @apply flex flex-col items-start gap-2;
+}
+.f-input {
+  @apply flex flex-col items-start gap-2 w-full;
+}
+
 .form-input {
   @apply flex flex-col items-start mb-2 gap-2;
 }
@@ -27,7 +38,9 @@
   @apply disabled:cursor-not-allowed disabled:opacity-50;
 }
 
-.form-input label {
+.form-input,
+.f-input,
+.f2-input label {
   @apply text-[14px] dark:text-[#d7d7d7] ml-2;
 }
 

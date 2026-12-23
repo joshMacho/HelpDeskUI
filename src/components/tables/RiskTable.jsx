@@ -75,7 +75,7 @@ export default function RiskTable() {
             placement="bottomLeft"
             trigger={["click"]}
             onOpenChange={(open) => {
-              setOpenDropdownId(open ? record.risk_id : null);
+              setOpenDropdownId(open ? record.key : null);
             }}
             menu={{
               items: [
@@ -114,6 +114,7 @@ export default function RiskTable() {
     Array.isArray(risk.data) && risk.data.length > 0 ? risk.data : []
   ).map((ri) => ({
     key: ri.risk_id,
+    risk_id: ri.risk_id,
     product_id: ri.product_id,
     product_name: ri.product_name,
     cover_id: ri.cover_id,
@@ -123,6 +124,8 @@ export default function RiskTable() {
     thirdParty: ri.thirdPartyAnnual,
     minSeat: ri.minSeat,
     usage_id: ri.usage_id,
+    rate_ev: ri.rate_ev,
+    extra_seat: ri.extra_seat,
   }));
 
   const successUpdate = () => {

@@ -160,6 +160,11 @@ export const riskValidation = Yup.object({
     then: (schema) => schema.required("Rate is required"),
     otherwise: (schema) => schema.notRequired(),
   }),
+  rate_ev: Yup.number().when("has_rate", {
+    is: true,
+    then: (schema) => schema.required("EV Rate is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
   thirdPartyAnnual: Yup.string()
     .matches(
       /^\d+(\.\d{1,2})?$/,
@@ -175,6 +180,10 @@ export const riskValidation = Yup.object({
     .min(1, "Minimum seat must be at least 1")
     .integer("Minimum seat must be a whole number"),
   usage_id: Yup.string().required("Use type is required"),
+  extra_seat: Yup.number()
+    .typeError("Should be a number")
+    .min(15, "Cannot be less than GHC 15.OO")
+    .required("Extra seat ammount is required"),
 });
 
 export const quoteValidation = Yup.object({
@@ -236,7 +245,6 @@ export const usageValidation = Yup.object({
   usage_name: Yup.string()
     .required("Name is required")
     .min(3, "Should be more than 3 characters"),
-  extra_seat: Yup.number().required("Extra seat price is required"),
   excess_bought: Yup.number()
     .required("Indicate excess bought percentage")
     .min(10, "Excess cannot be less than 10%")

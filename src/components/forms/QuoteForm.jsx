@@ -130,6 +130,7 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
         make: info?.details?.make ?? "",
         veh_reg: info?.details?.veh_reg ?? "",
         ttpd: info?.details?.ttpd ?? 8000,
+        is_ev: info?.details?.is_ev ?? 0,
       },
       usage: {
         usage_type: info?.usage?.usage_type ?? "",
@@ -457,10 +458,7 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
                   "usage.usage_type",
                   selectedUsage?.usage_name ?? "",
                 );
-                formik.setFieldValue(
-                  "usage.extra_seat",
-                  selectedUsage?.extra_seat ?? "",
-                );
+
                 formik.setFieldValue(
                   "usage.excess_bought",
                   selectedUsage?.excess_bought ?? 0,
@@ -482,45 +480,73 @@ export default function QuoteForm({ isEdit, info, onSuccess }) {
             )}
           </div>
         </div>
-        <div className="form-input col-span-1">
-          <label htmlFor="risk_id">Risk</label>
-          <div className="select-div">
-            <Select
-              id="risk_id"
-              name="risk_id"
-              className="custom-select"
-              variant="borderless"
-              placeholder="Select Risk"
-              onChange={(value) => {
-                formik.setFieldValue("risk_id", value);
-                formik.setFieldTouched("risk_id", true);
-                const selectedRisk = quoteRisk.data.find(
-                  (risk) => String(risk.risk_id) === String(value),
-                );
-                formik.setFieldValue("min_seat", selectedRisk?.minSeat ?? "");
-                formik.setFieldValue("rate", selectedRisk?.rate ?? "");
-                formik.setFieldValue(
-                  "thirdPartyAnnual",
-                  selectedRisk?.thirdPartyAnnual ?? "",
-                );
-                formik.setFieldValue("has_rate", selectedRisk?.has_rate ?? "");
+        <div className="form-row col-span-1">
+          <div className="f2-input">
+            <label htmlFor="is_ev">EV</label>
+            <Switch
+              checked={Boolean(formik.values.details.is_ev)}
+              checkedChildren={<CheckCircleOutlined />}
+              unCheckedChildren={<CloseOutlined />}
+              onChange={(checked) => {
+                formik.setFieldValue("details.is_ev", checked);
+                formik.setFieldTouched("is_ev", true);
+                formik.setFieldValue("risk_id", null);
               }}
-              onBlur={() => formik.setFieldTouched("risk_id", true)}
-              value={formik.values.risk_id || null}
-              onOpenChange={(visible) => {
-                if (visible) fetchQuoteRisk();
-              }}
-              options={quoteRisk.data.map((risk) => ({
-                value: risk.risk_id,
-                label: `${risk.risk_name} - [${risk.usage_name}]`,
-              }))}
-              loading={quoteRisk.loading}
             />
-            {formik.touched?.risk_id && formik.errors.risk_id && (
-              <span className="danger">{formik.errors?.risk_id}</span>
-            )}
+          </div>
+          <div className="f-input">
+            <label htmlFor="risk_id">Risk</label>
+            <div className="select-div">
+              <Select
+                id="risk_id"
+                name="risk_id"
+                className="custom-select"
+                variant="borderless"
+                placeholder="Select Risk"
+                onChange={(value) => {
+                  formik.setFieldValue("risk_id", value);
+                  formik.setFieldTouched("risk_id", true);
+                  const selectedRisk = quoteRisk.data.find(
+                    (risk) => String(risk.risk_id) === String(value),
+                  );
+                  formik.setFieldValue("min_seat", selectedRisk?.minSeat ?? "");
+                  formik.setFieldValue(
+                    "rate",
+                    formik.values.details.is_ev
+                      ? (selectedRisk?.rate_ev ?? "")
+                      : (selectedRisk?.rate ?? ""),
+                  );
+                  formik.setFieldValue(
+                    "thirdPartyAnnual",
+                    selectedRisk?.thirdPartyAnnual ?? "",
+                  );
+                  formik.setFieldValue(
+                    "has_rate",
+                    selectedRisk?.has_rate ?? "",
+                  );
+                  formik.setFieldValue(
+                    "usage.extra_seat",
+                    selectedRisk?.extra_seat ?? "",
+                  );
+                }}
+                onBlur={() => formik.setFieldTouched("risk_id", true)}
+                value={formik.values.risk_id || null}
+                onOpenChange={(visible) => {
+                  if (visible) fetchQuoteRisk();
+                }}
+                options={quoteRisk.data.map((risk) => ({
+                  value: risk.risk_id,
+                  label: `${risk.risk_name} - [${risk.usage_name}]`,
+                }))}
+                loading={quoteRisk.loading}
+              />
+              {formik.touched?.risk_id && formik.errors.risk_id && (
+                <span className="danger">{formik.errors?.risk_id}</span>
+              )}
+            </div>
           </div>
         </div>
+
         <div className="form-input col-span-1">
           <label htmlFor="sum_insured">Sum Insured</label>
           <div className="input-div">

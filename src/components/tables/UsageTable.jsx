@@ -51,7 +51,7 @@ export default function UsageTable() {
   const tableColumns = [
     { title: "Use Type", dataIndex: "usage_name" },
     { title: "Use Code", dataIndex: "usage_code" },
-    { title: "Extra Seat", dataIndex: "extra_seat" },
+    { title: "Excess (%)", dataIndex: "excess_bought" },
     {
       title: "Actions",
       dataIndex: "action",
@@ -106,7 +106,7 @@ export default function UsageTable() {
     usage_id: use.usage_id,
     usage_code: use.usage_code,
     usage_name: use.usage_name,
-    extra_seat: use.extra_seat,
+    excess_bought: use.excess_bought,
   }));
 
   const successUpdate = () => {

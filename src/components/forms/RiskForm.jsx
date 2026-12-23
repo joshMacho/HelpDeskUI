@@ -33,9 +33,11 @@ export default function RiskForm({ isEdit, info, onSuccess }) {
       cover_id: info?.cover_id ?? "",
       has_rate: info?.has_rate ?? true,
       rate: info?.rate ?? "",
+      rate_ev: info?.rate_ev ?? "",
       thirdPartyAnnual: info?.thirdParty ?? "",
       minSeat: info?.minSeat ?? 5,
       usage_id: info?.usage_id ?? null,
+      extra_seat: info?.extra_seat ?? 25,
     },
     validationSchema: riskValidation,
     onSubmit: (values, { resetForm, setSubmitting }) => {
@@ -291,6 +293,24 @@ export default function RiskForm({ isEdit, info, onSuccess }) {
           </div>
         </div>
         <div className="form-input col-span-2">
+          <label htmlFor="ev_rate">EV Rate</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="rate_ev"
+              id="ev_rate"
+              placeholder="EV Rate"
+              value={formik.values.rate_ev}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              disabled={!formik.values.has_rate}
+            />
+            {formik.touched.rate_ev && formik.errors.rate_ev && (
+              <small className="danger">{formik.errors.rate_ev}</small>
+            )}
+          </div>
+        </div>
+        <div className="form-input col-span-2">
           <label htmlFor="thirdPartyAnnual">Third Party Annual</label>
           <div className="input-div">
             <input
@@ -308,6 +328,23 @@ export default function RiskForm({ isEdit, info, onSuccess }) {
                   {formik.errors.thirdPartyAnnual}
                 </small>
               )}
+          </div>
+        </div>
+        <div className="form-input col-span-2">
+          <label htmlFor="extra_seat">Extra Seat Amount</label>
+          <div className="input-div">
+            <input
+              type="text"
+              name="extra_seat"
+              id="extra_seat"
+              placeholder="GHC ..."
+              value={formik.values.extra_seat}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+            {formik.touched.extra_seat && formik.errors.extra_seat && (
+              <small className="danger">{formik.errors.extra_seat}</small>
+            )}
           </div>
         </div>
         <div className="form-input col-span-2">
